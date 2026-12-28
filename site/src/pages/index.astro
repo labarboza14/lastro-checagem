@@ -1,0 +1,128 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import '../styles/global.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const claimsDir = path.resolve(process.cwd(), '../content/claims');
+const claims = fs
+  .readdirSync(claimsDir)
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => JSON.parse(fs.readFileSync(path.join(claimsDir, file), 'utf-8')))
+  .sort((a, b) => a.id.localeCompare(b.id));
+
+const realCount = claims.filter((c) => c.environment === 'publico_florianopolis').length;
+const sandboxCount = claims.filter((c) => c.environment === 'sandbox_sintetico').length;
+
+const verdictLabels = {
+  confirmado: 'Confirmado',
+  parcial: 'Parcial',
+  inconclusivo: 'Inconclusivo',
+  desatualizado: 'Desatualizado',
+  falso: 'Falso',
+};
+
+const workflowLabels = {
+  rascunho: 'Rascunho',
+  em_checagem: 'Em checagem',
+  revisao_editorial: 'Revisão editorial',
+  aprovado: 'Aprovado',
+  publicado: 'Publicado',
+  retificado: 'Retificado',
+};
+
+const formatDate = (value) => {
+  if (!value) return '';
+  const [year, month, day] = String(value).split('T')[0].split('-');
+  return `${day}/${month}/${year}`;
+};
+---
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lastro — Checagem e integridade de evidências</title>
+    <meta
+      name="description"
+      content="Portal estático Docs-as-Code de checagens de interesse público com contratos JSON Schema, validação SHA-256 e histórico auditável de revisões."
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-row">
+        <div>
+          <a class="brand" href={`${base}/`}>Lastro</a>
+          <p class="brand-sub">
+            Esteira auditável de checagens e leitura de dados públicos — sem veredito automático por IA.
+          </p>
+        </div>
+        <a href="https://github.com/labarboza14/lastro-checagem" target="_blank" rel="noopener noreferrer">
+          Repositório no GitHub ↗
+        </a>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="notice">
+        <strong>Modelo híbrido transparente:</strong> itens marcados como
+        <strong>Base Pública · FLN</strong> analisam bases oficiais agregadas e não partidárias de
+        Florianópolis. Itens marcados como <strong>Sandbox Sintético</strong> usam cenários fictícios
+        para testar erratas, direito de resposta e falhas no pipeline.
+      </div>
+
+      <section class="stats-grid" aria-label="Resumo do acervo">
+        <div class="stat-card">
+          <span class="stat-value">{claims.length}</span>
+          <span class="stat-label">Registros no acervo</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{realCount}</span>
+          <span class="stat-label">Base Pública · FLN</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value">{sandboxCount}</span>
+          <span class="stat-label">Sandbox Sintético</span>
+        </div>
+      </section>
+
+      <section aria-label="Lista de checagens">
+        <h2>Registros</h2>
+        <div class="claim-list">
+          {claims.map((claim) => {
+            const isSandbox = claim.environment === 'sandbox_sintetico';
+            return (
+              <a class="card card-link" href={`${base}/checagens/${claim.slug}/`}>
+                <div class="badges">
+                  <span class={`badge ${isSandbox ? 'badge-sandbox' : 'badge-real'}`}>
+                    {isSandbox ? 'Sandbox Sintético' : 'Base Pública · FLN'}
+                  </span>
+                  <span class={`badge verdict-${claim.verdict}`}>
+                    {verdictLabels[claim.verdict] || claim.verdict}
+                  </span>
+                  <span class="badge badge-workflow">
+                    {workflowLabels[claim.status_workflow] || claim.status_workflow}
+                  </span>
+                </div>
+                <p class="card-title">{claim.claim.statement}</p>
+                <p>{claim.claim.summary}</p>
+                <p class="meta-line">
+                  <span class="mono">{claim.id}</span> · v{claim.version} · Tema: {claim.theme.replace('_', ' ')} ·
+                  Válido até {formatDate(claim.dates.valid_until)}
+                </p>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        Gerado estaticamente com <strong>Astro</strong> a partir de contratos JSON validados por
+        <strong>Python</strong> + <strong>GitHub Actions</strong>.
+      </div>
+    </footer>
+  </body>
+</html>
