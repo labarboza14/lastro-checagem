@@ -1,0 +1,59 @@
+name: Lastro CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias de validacao
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Validar schemas, regras editoriais e SHA-256
+        run: python -m scripts.validate_claims --claims-dir content/claims --schema schema/claim.schema.json --evidence-dir content/evidence --require-evidence-files
+
+      - name: Rodar testes (pytest)
+        run: python -m pytest -v
+
+  build-site:
+    needs: validate-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verificar se a pasta site existe
+        id: check-site
+        run: |
+          if [ -f site/package.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configurar Node.js
+        if: steps.check-site.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "lts/*"
+
+      - name: Instalar e gerar build estatico (Astro)
+        if: steps.check-site.outputs.exists == 'true'
+        working-directory: site
+        run: |
+          npm ci
+          npm run build
