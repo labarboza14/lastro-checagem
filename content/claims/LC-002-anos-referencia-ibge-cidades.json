@@ -1,0 +1,54 @@
+{
+  "id": "LC-002",
+  "slug": "anos-referencia-distintos-ibge-cidades-florianopolis",
+  "environment": "publico_florianopolis",
+  "version": "1.0.0",
+  "status_workflow": "revisao_editorial",
+  "verdict": "inconclusivo",
+  "confidence_note": "Alerta metodológico sobre datas de referência no Panorama do IBGE Cidades (consulta em 28/12/2026); sem percentuais adicionais anexados até inclusão de captura ou CSV específico de cada indicador.",
+  "theme": "infraestrutura",
+  "claim": {
+    "statement": "Mito metodológico (ilustrativo): todos os indicadores exibidos no mesmo Panorama do IBGE Cidades correspondem ao mesmo ano de coleta.",
+    "author_or_origin": "Leitura metodológica independente (não atribuída a terceiros)",
+    "channel": "Exercício didático sobre base pública do IBGE Cidades",
+    "stated_date": "2026-12-28",
+    "summary": "No Panorama oficial, recortes atualizados pelo Censo 2022 podem aparecer ao lado de séries de anos anteriores (como 2010). Sem anexar o ano exato e o arquivo de cada indicador, comparações diretas ficam inconclusivas."
+  },
+  "dates": {
+    "published_at": "2026-12-28T19:35:00-03:00",
+    "valid_until": "2027-12-31"
+  },
+  "editorial": {
+    "author": "Glória Barboza",
+    "reviewer": "Revisão pendente (preencher segundo revisor)",
+    "legal_check": false,
+    "lgpd_scrubbed": true,
+    "right_of_reply": {
+      "requested": false,
+      "status": "nao_aplicavel"
+    }
+  },
+  "sources": [
+    {
+      "title": "IBGE Cidades — Panorama de Florianópolis (seção Meio Ambiente, consulta de referência 2022/anos anteriores)",
+      "type": "oficial",
+      "url": "https://cidades.ibge.gov.br/brasil/sc/florianopolis/panorama",
+      "accessed_at": "2026-12-28",
+      "link_check_mode": "manual_check"
+    }
+  ],
+  "evidence_files": [],
+  "social_card": {
+    "headline": "Nem toda linha do Panorama do IBGE é do mesmo ano",
+    "caption": "Antes de comparar indicadores de meio ambiente lado a lado, confira o ano de referência de cada série."
+  },
+  "revisions": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-28",
+      "type": "publicacao_inicial",
+      "note": "Registro metodológico inicial em revisão editorial, aguardando anexo de captura/CSV com indicadores específicos de outros anos e segundo revisor.",
+      "approved_by": "Revisão pendente (preencher segundo revisor)"
+    }
+  ]
+}
