@@ -40,7 +40,7 @@
   "evidence_files": [
     {
       "filename": "ibge_sc_arborizacao_2022.csv",
-      "sha256": "54f4b0523ff40a4af79c230013762085459f6b68dda96ad5551777597c45aa4b",
+      "sha256": "674e9bead57813e89ba0e699725a94e3c967b6fd338e13b919167001f0e3c8e2",
       "description": "Exportação da tabela de 295 municípios de SC (aba mapa) com percentual de arborização de vias públicas (2022), sem dados pessoais.",
       "metadata_checked": true
     }
