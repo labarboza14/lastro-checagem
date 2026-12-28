@@ -1,0 +1,68 @@
+{
+  "id": "LC-006",
+  "slug": "fila-exames-pedra-azul",
+  "environment": "sandbox_sintetico",
+  "version": "1.1.0",
+  "status_workflow": "retificado",
+  "verdict": "confirmado",
+  "confidence_note": "Cenário 100% fictício criado no sandbox para demonstrar revisão dupla, direito de resposta simulado e fluxo de errata com diff público.",
+  "theme": "saude",
+  "claim": {
+    "statement": "Fila média de exames laboratoriais caiu para 12 dias na rede fictícia de Pedra Azul (cenário sintético).",
+    "author_or_origin": "Perfil fictício @saude_pedraazul_demo",
+    "channel": "Publicação simulada para teste de esteira",
+    "stated_date": "2026-12-01",
+    "summary": "Na primeira versão sintética faltava a aba de exames de imagem (veredito parcial). Após atualização da planilha fictícia consolidada, a média geral confirmou 12 dias e o registro foi retificado com diff público."
+  },
+  "dates": {
+    "published_at": "2026-12-05T09:00:00-03:00",
+    "updated_at": "2026-12-07T14:00:00-03:00",
+    "valid_until": "2027-03-31"
+  },
+  "editorial": {
+    "author": "Ana Costa (persona fictícia)",
+    "reviewer": "Bruno Lima (persona fictícia)",
+    "legal_check": false,
+    "lgpd_scrubbed": true,
+    "right_of_reply": {
+      "requested": true,
+      "status": "respondido",
+      "deadline": "2026-12-03",
+      "summary": "Resposta sintética enviada para fins de demonstração do fluxo no sandbox (sem contato com órgão real)."
+    }
+  },
+  "sources": [
+    {
+      "title": "Fonte Sintética — Planilha Simulada de Filas (Sandbox LC-006)",
+      "type": "primaria",
+      "url": "https://labarboza14.github.io/lastro-checagem/mock-sources/lc-006.html",
+      "accessed_at": "2026-12-07",
+      "http_expected": 200,
+      "link_check_mode": "auto"
+    }
+  ],
+  "evidence_files": [],
+  "social_card": {
+    "headline": "[SANDBOX] Como funciona uma errata auditável com diff público",
+    "caption": "Exemplo fictício que registra a mudança de veredito de parcial para confirmado sem apagar o histórico."
+  },
+  "revisions": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "type": "publicacao_inicial",
+      "note": "Publicação inicial no sandbox com recorte parcial (apenas coleta simples) após revisão dupla fictícia.",
+      "approved_by": "Bruno Lima (persona fictícia)"
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-07",
+      "type": "errata",
+      "field_changed": "verdict",
+      "before": "parcial",
+      "after": "confirmado",
+      "note": "Errata sintética: planilha fictícia atualizada incluiu exames de imagem e confirmou a média geral de 12 dias.",
+      "approved_by": "Bruno Lima (persona fictícia)"
+    }
+  ]
+}
