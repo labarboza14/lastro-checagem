@@ -1,0 +1,271 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import '../../styles/global.css';
+
+export function getStaticPaths() {
+  const claimsDir = path.resolve(process.cwd(), '../content/claims');
+  const files = fs.readdirSync(claimsDir).filter((file) => file.endsWith('.json'));
+
+  return files.map((file) => {
+    const claim = JSON.parse(fs.readFileSync(path.join(claimsDir, file), 'utf-8'));
+    return {
+      params: { slug: claim.slug },
+      props: { claim },
+    };
+  });
+}
+
+const { claim } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isSandbox = claim.environment === 'sandbox_sintetico';
+const isPublished = ['publicado', 'retificado'].includes(claim.status_workflow);
+const shouldEmitClaimReview = !isSandbox && isPublished;
+
+const verdictLabels = {
+  confirmado: 'Confirmado',
+  parcial: 'Parcial',
+  inconclusivo: 'Inconclusivo',
+  desatualizado: 'Desatualizado',
+  falso: 'Falso',
+};
+
+const workflowLabels = {
+  rascunho: 'Rascunho',
+  em_checagem: 'Em checagem',
+  revisao_editorial: 'Revisão editorial',
+  aprovado: 'Aprovado',
+  publicado: 'Publicado',
+  retificado: 'Retificado',
+};
+
+const replyLabels = {
+  nao_aplicavel: 'Não aplicável',
+  aguardando: 'Aguardando',
+  respondido: 'Respondido',
+  sem_retorno: 'Sem retorno',
+};
+
+const revLabels = {
+  publicacao_inicial: 'Publicação inicial',
+  atualizacao: 'Atualização',
+  errata: 'Errata',
+};
+
+const formatDate = (value) => {
+  if (!value) return '';
+  const [year, month, day] = String(value).split('T')[0].split('-');
+  return `${day}/${month}/${year}`;
+};
+
+const claimReview = {
+  '@context': 'https://schema.org',
+  '@type': 'ClaimReview',
+  datePublished: claim.dates.published_at,
+  claimReviewed: claim.claim.statement,
+  reviewRating: {
+    '@type': 'Rating',
+    alternateName: verdictLabels[claim.verdict] || claim.verdict,
+    ratingExplanation: claim.claim.summary,
+  },
+};
+
+const claimReviewJson = JSON.stringify(claimReview).replace(/</g, '\\u003c');
+---
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{claim.id} — {claim.claim.statement} | Lastro</title>
+    <meta name="description" content={claim.claim.summary} />
+    {!shouldEmitClaimReview && <meta name="robots" content="noindex, nofollow" />}
+    {shouldEmitClaimReview && (
+      <script is:inline type="application/ld+json" set:html={claimReviewJson} />
+    )}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-row">
+        <div>
+          <a class="brand" href={`${base}/`}>Lastro</a>
+          <p class="brand-sub">Registro auditável de checagem e integridade documental</p>
+        </div>
+        <a href="https://github.com/labarboza14/lastro-checagem" target="_blank" rel="noopener noreferrer">
+          Ver código no GitHub ↗
+        </a>
+      </div>
+    </header>
+
+    <main class="container">
+      <a class="back-link" href={`${base}/`}>← Voltar para todos os registros</a>
+
+      <article class="card">
+        <div class="badges">
+          <span class={`badge ${isSandbox ? 'badge-sandbox' : 'badge-real'}`}>
+            {isSandbox ? 'Sandbox Sintético' : 'Base Pública · FLN'}
+          </span>
+          <span class={`badge verdict-${claim.verdict}`}>
+            {verdictLabels[claim.verdict] || claim.verdict}
+          </span>
+          <span class="badge badge-workflow">
+            {workflowLabels[claim.status_workflow] || claim.status_workflow}
+          </span>
+        </div>
+
+        <h1>{claim.claim.statement}</h1>
+        <p>{claim.claim.summary}</p>
+        {claim.confidence_note && (
+          <p class="meta-line"><strong>Nota de contexto:</strong> {claim.confidence_note}</p>
+        )}
+      </article>
+
+      {!shouldEmitClaimReview && (
+        <div class={`notice ${isSandbox ? 'notice-sandbox' : ''}`}>
+          {isSandbox ? (
+            <span>
+              <strong>Ambiente de teste:</strong> este registro é fictício. Por governança, a página
+              bloqueia indexação (<span class="mono">noindex</span>) e omite a marcação pública
+              <span class="mono">ClaimReview</span>.
+            </span>
+          ) : (
+            <span>
+              <strong>Em revisão editorial:</strong> enquanto não houver aprovação de um segundo revisor
+              (<span class="mono">status_workflow: publicado</span>), esta página mantém
+              <span class="mono">noindex</span> e segura a emissão pública de
+              <span class="mono">ClaimReview (JSON-LD)</span>.
+            </span>
+          )}
+        </div>
+      )}
+
+      <div class="detail-stack">
+        <section class="card">
+          <h2>Metadados e governança</h2>
+          <dl class="kv-grid">
+            <div>
+              <dt>Identificador e versão</dt>
+              <dd class="mono">{claim.id} · v{claim.version}</dd>
+            </div>
+            <div>
+              <dt>Origem / canal</dt>
+              <dd>{claim.claim.author_or_origin} ({claim.claim.channel})</dd>
+            </div>
+            <div>
+              <dt>Data da afirmação</dt>
+              <dd>{formatDate(claim.claim.stated_date)}</dd>
+            </div>
+            <div>
+              <dt>Validade da leitura</dt>
+              <dd>Até {formatDate(claim.dates.valid_until)}</dd>
+            </div>
+            <div>
+              <dt>Autoria</dt>
+              <dd>{claim.editorial.author}</dd>
+            </div>
+            <div>
+              <dt>Revisão editorial</dt>
+              <dd>{claim.editorial.reviewer}</dd>
+            </div>
+            <div>
+              <dt>Checagem LGPD</dt>
+              <dd>{claim.editorial.lgpd_scrubbed ? 'Higienizado (sem dados pessoais)' : 'Pendente'}</dd>
+            </div>
+            <div>
+              <dt>Direito de resposta</dt>
+              <dd>
+                {replyLabels[claim.editorial.right_of_reply.status] || claim.editorial.right_of_reply.status}
+                {claim.editorial.right_of_reply.deadline
+                  ? ` (prazo: ${formatDate(claim.editorial.right_of_reply.deadline)})`
+                  : ''}
+              </dd>
+            </div>
+          </dl>
+          {claim.editorial.right_of_reply.summary && (
+            <p class="meta-line"><strong>Registro:</strong> {claim.editorial.right_of_reply.summary}</p>
+          )}
+        </section>
+
+        <section class="card">
+          <h2>Fontes</h2>
+          <ul class="list-clean">
+            {claim.sources.map((src) => (
+              <li>
+                <strong>{src.title}</strong> ({src.type})<br />
+                <a href={src.url} target="_blank" rel="noopener noreferrer">{src.url}</a>
+                <div class="meta-line">
+                  Acessado em {formatDate(src.accessed_at)}
+                  {src.link_check_mode ? ` · Checagem de link: ${src.link_check_mode}` : ''}
+                </div>
+                {src.archive_url && (
+                  <div class="meta-line">
+                    Arquivo:{' '}
+                    <a href={src.archive_url} target="_blank" rel="noopener noreferrer">
+                      {src.archive_url}
+                    </a>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Arquivos de evidência e integridade (SHA-256)</h2>
+          {claim.evidence_files.length === 0 ? (
+            <p class="meta-line">Nenhum anexo binário vinculado a este registro.</p>
+          ) : (
+            <ul class="list-clean">
+              {claim.evidence_files.map((ev) => (
+                <li>
+                  <strong>{ev.filename}</strong>
+                  <div class="meta-line">{ev.description}</div>
+                  <div class="hash-box">
+                    <span class="meta-line">SHA-256 verificado no CI:</span><br />
+                    <code class="mono">{ev.sha256}</code>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p class="meta-line">
+            Nota: o hash <span class="mono">SHA-256</span> comprova que o arquivo versionado não sofreu
+            alteração desde o registro; ele não substitui a análise humana do conteúdo.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>Histórico de revisões</h2>
+          <ul class="list-clean">
+            {claim.revisions.map((rev) => (
+              <li>
+                <strong>v{rev.version}</strong> · {formatDate(rev.date)} ·{' '}
+                {revLabels[rev.type] || rev.type}
+                <div class="meta-line">
+                  {rev.note} — <em>Aprovação: {rev.approved_by}</em>
+                </div>
+                {rev.field_changed && (rev.before || rev.after) && (
+                  <div class="diff-box">
+                    <div class="diff-before">
+                      <strong>Antes ({rev.field_changed}):</strong> {rev.before}
+                    </div>
+                    <div class="diff-after">
+                      <strong>Depois ({rev.field_changed}):</strong> {rev.after}
+                    </div>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        Registro gerado estaticamente pelo <strong>Lastro</strong> · Contrato validado em CI antes do deploy.
+      </div>
+    </footer>
+  </body>
+</html>
